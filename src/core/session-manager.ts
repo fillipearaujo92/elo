@@ -23,6 +23,7 @@ import {
   BufferJSON,
   DisconnectReason,
   fetchLatestBaileysVersion,
+  fetchLatestWaWebVersion,
   jidNormalizedUser,
   makeCacheableSignalKeyStore,
   makeWASocket,
@@ -416,9 +417,11 @@ export class SessionManager {
   /** Restaura no boot todas as sessoes marcadas com should_start. */
   async restoreAll(): Promise<void> {
     // Busca a versao do WhatsApp Web uma vez e reusa: cada chamada e uma request
-    // externa, e o Baileys usa isso no handshake.
+    // externa, e o Baileys usa isso no handshake. A fonte e o proprio WhatsApp Web; o
+    // arquivo de versao do Baileys fica so de reserva: ele atrasa e o WhatsApp passa a
+    // recusar a conexao com 405 (01/12/2026: sessao caiu e nao reconectava).
     try {
-      const { version } = await fetchLatestBaileysVersion();
+      const { version } = await fetchLatestWaWebVersion({}).catch(() => fetchLatestBaileysVersion());
       this.waVersion = version;
       this.log.info({ version }, 'versao do WhatsApp Web obtida');
     } catch (err) {
